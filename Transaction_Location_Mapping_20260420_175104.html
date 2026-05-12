@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auto Disbursement - IP Geo Spatial Analysis</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f4f6fa;color:#1f2937;padding:24px}
+h1{font-size:24px;margin-bottom:4px;color:#0f172a;font-weight:800}
+.subtitle{color:#0f172a;margin-bottom:4px;font-size:15px;font-weight:700}
+.meta{font-size:12px;color:#94a3b8;margin-bottom:18px}
+.tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.tab{padding:10px 22px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;transition:.2s}
+.tab.active{background:#2563eb;color:#fff;border-color:#2563eb}.tab:hover:not(.active){background:#e0e7ff}
+.tab-content{display:none}.tab-content.active{display:block}
+.kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:#fff;padding:16px 18px;border-radius:10px;border-left:4px solid #2563eb;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.kpi .lb{font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.kpi .vl{font-size:21px;font-weight:800;color:#0f172a;margin-top:5px}
+.kpi .ks{font-size:11px;color:#64748b;margin-top:3px}
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:16px;margin-bottom:20px}
+.cc{background:#fff;padding:18px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.cc h3{font-size:14px;margin-bottom:14px;color:#334155;font-weight:700}.full{grid-column:1/-1}
+canvas{max-height:300px}
+.tw{background:#fff;padding:18px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.05);overflow-x:auto;margin-bottom:16px}
+.tw h3{font-size:14px;margin-bottom:12px;color:#334155;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;text-align:center;border:1px solid #e2e8f0}
+th{background:#f1f5f9;font-weight:600;color:#475569;position:sticky;top:0;z-index:1}
+td.rank{font-weight:700;color:#64748b;width:36px}td.amt{text-align:right}
+.match-bar{display:flex;height:24px;border-radius:6px;overflow:hidden;margin:6px 0}
+.match-seg{display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff}
+.alert-box{background:#fefce8;border:1px solid #fde047;border-radius:10px;padding:14px 18px;margin-bottom:18px;font-size:13px}
+.logic-card{background:#f8fafc;border-radius:8px;padding:14px;font-size:13px;line-height:1.6;border-left:3px solid #e2e8f0}
+.logic-title{font-weight:700;color:#0f172a;margin-bottom:8px;font-size:14px}
+</style></head><body>
+
+<h1>Auto Disbursement — IP Geo Spatial Analysis</h1>
+<p class="subtitle">Anchors Eligible : Pidilite, SLMG Beverages, Varun Beverages</p>
+<p class="meta">Generated: 20 April 2026, 05:53 PM &nbsp;|&nbsp;
+Source: auto_drawdown_event.xlsx &nbsp;|&nbsp;
+Total Rows: 40,893 &nbsp;|&nbsp;
+Unique IPs: 34,088 &nbsp;|&nbsp;
+API Fetched: 6,000 &nbsp;|&nbsp;
+Internal IP: 59.152.55.186</p>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('overview',this)">📊 Overview &amp; Match</div>
+  <div class="tab" onclick="showTab('approval',this)">✅ Approval Analysis</div>
+  <div class="tab" onclick="showTab('suspicious',this)">🚨 Suspicious IPs</div>
+  <div class="tab" onclick="showTab('internal',this)">🏢 Internal IP Deep Dive</div>
+  <div class="tab" onclick="showTab('customers',this)">👥 Customer Analysis</div>
+  <div class="tab" onclick="showTab('logic',this)">📖 Logic Guide</div>
+</div>
+
+<!-- ═══════════ OVERVIEW ═══════════ -->
+<div id="tab-overview" class="tab-content active">
+  <div class="kg">
+    <div class="kpi" style="border-left-color:#2563eb">
+          <div class="lb">Total Transactions</div>
+          <div class="vl">40,893</div>
+          <div class="ks">Total Value: ₹1426.06 Cr</div>
+        </div>
+    <div class="kpi" style="border-left-color:#0ea5e9">
+          <div class="lb">Geo-Resolved Rows</div>
+          <div class="vl">36,853</div>
+          <div class="ks">90.1% of 40,893 rows with IP  |  Unresolved: 4,040 (private/reserved IPs)</div>
+        </div>
+    <div class="kpi" style="border-left-color:#ef4444">
+          <div class="lb">Overall Mismatches</div>
+          <div class="vl">33,309</div>
+          <div class="ks">81.5% of total  |  Value: ₹1161.74 Cr</div>
+        </div>
+    <div class="kpi" style="border-left-color:#10b981">
+          <div class="lb">City Match Rate</div>
+          <div class="vl">8.8%</div>
+          <div class="ks">Match: 3,607 | Mismatch: 33,246</div>
+        </div>
+    <div class="kpi" style="border-left-color:#8b5cf6">
+          <div class="lb">State Match Rate</div>
+          <div class="vl">70.9%</div>
+          <div class="ks">Match: 28,995 | Mismatch: 7,858</div>
+        </div>
+    <div class="kpi" style="border-left-color:#f59e0b">
+          <div class="lb">Country Match Rate</div>
+          <div class="vl">89.9%</div>
+          <div class="ks">All customers assumed India  |  Mismatch: 102</div>
+        </div>
+    <div class="kpi" style="border-left-color:#ec4899">
+          <div class="lb">Internal IP Txns</div>
+          <div class="vl">303</div>
+          <div class="ks">Value: ₹11.59 Cr  |  IP: 59.152.55.186</div>
+        </div>
+    <div class="kpi" style="border-left-color:#e11d48">
+          <div class="lb">High-Risk Txns</div>
+          <div class="vl">3,340</div>
+          <div class="ks">Mismatch + ≥90th %ile value (₹7.00 L)  |  Total: ₹373.30 Cr</div>
+        </div>
+  </div>
+
+  <!-- Geo resolution donut + match bars -->
+  <div class="cg" style="margin-bottom:16px">
+    <div class="cc">
+      <h3>🌐 IP Geo-Resolution Status — All 40,893 rows with IP</h3>
+      <canvas id="c_geo_donut" style="max-height:240px"></canvas>
+      <div style="font-size:12px;color:#64748b;margin-top:10px">
+        <b>Resolved</b> = ip_city OR ip_state OR ip_country returned by geolocation.<br>
+        <b>Unresolved</b> = Private/reserved IPs (10.x, 192.168.x, etc.) that cannot be geolocated by any public API.
+      </div>
+    </div>
+    <div class="cc">
+      <h3>📊 Match Overview — Count &amp; Value by Match Type</h3>
+      <div style="margin-bottom:18px">
+          <div style="font-weight:700;font-size:13px;margin-bottom:5px;color:#334155">🏙️ City Match</div>
+          <div class="match-bar">
+            <div class="match-seg" style="width:8.8%;background:#10b981;min-width:2px"
+                 title="Match: 3,607">✓ 9%</div>
+            <div class="match-seg" style="width:81.3%;background:#ef4444;min-width:2px"
+                 title="Mismatch: 33,246">✗ 81%</div>
+            <div class="match-seg" style="width:9.9%;background:#94a3b8;min-width:2px"
+                 title="Unknown: 4,040">? 10%</div>
+          </div>
+          <div style="display:flex;gap:18px;font-size:11px;color:#64748b;margin-top:4px">
+            <span>✓ Match: <b>3,607</b> txns | <b>₹134.21 Cr</b></span>
+            <span>✗ Mismatch: <b>33,246</b> txns | <b>₹1159.25 Cr</b></span>
+            <span>? Unknown: <b>4,040</b></span>
+          </div>
+        </div>
+      <div style="margin-bottom:18px">
+          <div style="font-weight:700;font-size:13px;margin-bottom:5px;color:#334155">🗺️ State Match</div>
+          <div class="match-bar">
+            <div class="match-seg" style="width:70.9%;background:#10b981;min-width:2px"
+                 title="Match: 28,995">✓ 71%</div>
+            <div class="match-seg" style="width:19.2%;background:#ef4444;min-width:2px"
+                 title="Mismatch: 7,858">✗ 19%</div>
+            <div class="match-seg" style="width:9.9%;background:#94a3b8;min-width:2px"
+                 title="Unknown: 4,040">? 10%</div>
+          </div>
+          <div style="display:flex;gap:18px;font-size:11px;color:#64748b;margin-top:4px">
+            <span>✓ Match: <b>28,995</b> txns | <b>₹1009.04 Cr</b></span>
+            <span>✗ Mismatch: <b>7,858</b> txns | <b>₹284.42 Cr</b></span>
+            <span>? Unknown: <b>4,040</b></span>
+          </div>
+        </div>
+      <div style="margin-bottom:18px">
+          <div style="font-weight:700;font-size:13px;margin-bottom:5px;color:#334155">🌍 Country Match (Customer = India)</div>
+          <div class="match-bar">
+            <div class="match-seg" style="width:89.9%;background:#10b981;min-width:2px"
+                 title="Match: 36,751">✓ 90%</div>
+            <div class="match-seg" style="width:0.2%;background:#ef4444;min-width:2px"
+                 title="Mismatch: 102">✗ 0%</div>
+            <div class="match-seg" style="width:9.9%;background:#94a3b8;min-width:2px"
+                 title="Unknown: 4,040">? 10%</div>
+          </div>
+          <div style="display:flex;gap:18px;font-size:11px;color:#64748b;margin-top:4px">
+            <span>✓ Match: <b>36,751</b> txns | <b>₹1290.09 Cr</b></span>
+            <span>✗ Mismatch: <b>102</b> txns | <b>₹3.37 Cr</b></span>
+            <span>? Unknown: <b>4,040</b></span>
+          </div>
+        </div>
+    </div>
+  </div>
+
+  <div class="cg">
+    <div class="cc">
+      <h3>🏙️ City Match — Count &amp; Value (same chart)</h3>
+      <canvas id="c_city"></canvas>
+    </div>
+    <div class="cc">
+      <h3>🗺️ State Match — Count &amp; Value (same chart)</h3>
+      <canvas id="c_state"></canvas>
+    </div>
+    <div class="cc full">
+      <h3>🌍 Country Match — Count &amp; Value (same chart)</h3>
+      <canvas id="c_country_match" style="max-height:220px"></canvas>
+    </div>
+    <div class="cc full">
+      <h3>🌐 Transaction Volume by IP Country — Count &amp; Value</h3>
+      <canvas id="c_country_bar" style="max-height:280px"></canvas>
+    </div>
+    <div class="cc full">
+      <h3>🗺️ Top 20 States with Location Mismatch — Count &amp; Value</h3>
+      <canvas id="c_state_bar" style="max-height:340px"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ APPROVAL ═══════════ -->
+<div id="tab-approval" class="tab-content">
+  <div class="kg">
+    <div class="kpi" style="border-left-color:#10b981">
+          <div class="lb">Approved Transactions</div>
+          <div class="vl">33,143</div>
+          <div class="ks">event_value ≤ ₹5,00,000  |  81.0% of total</div>
+        </div>
+    <div class="kpi" style="border-left-color:#10b981">
+          <div class="lb">Approved Total Value</div>
+          <div class="vl">₹755.91 Cr</div>
+          <div class="ks">53.0% of total portfolio value</div>
+        </div>
+    <div class="kpi" style="border-left-color:#ef4444">
+          <div class="lb">Rejected Transactions</div>
+          <div class="vl">7,750</div>
+          <div class="ks">event_value > ₹5,00,000  |  19.0% of total</div>
+        </div>
+    <div class="kpi" style="border-left-color:#ef4444">
+          <div class="lb">Rejected Total Value</div>
+          <div class="vl">₹670.15 Cr</div>
+          <div class="ks">47.0% of total portfolio value</div>
+        </div>
+    <div class="kpi" style="border-left-color:#f59e0b">
+          <div class="lb">Over % — Count</div>
+          <div class="vl">19.0%</div>
+          <div class="ks">% of transactions exceeding ₹5L auto-approval limit</div>
+        </div>
+    <div class="kpi" style="border-left-color:#f59e0b">
+          <div class="lb">Over % — Value</div>
+          <div class="vl">47.0%</div>
+          <div class="ks">% of total portfolio value in rejected bucket</div>
+        </div>
+  </div>
+  <div class="cg">
+    <div class="cc full">
+      <h3>✅ Approval Status — Count &amp; Value in same chart</h3>
+      <canvas id="c_appr" style="max-height:260px"></canvas>
+    </div>
+    <div class="cc full">
+      <h3>✅ Approval Status × Location Match — Count Breakdown</h3>
+      <canvas id="c_appr_match" style="max-height:260px"></canvas>
+    </div>
+  </div>
+  <div class="tw">
+    <h3>Approval Gate — Full Summary</h3>
+    <table><thead><tr>
+      <th>Status</th><th>Threshold</th><th>Count</th><th>Count %</th>
+      <th>Over % (Count)</th><th>Total Value</th><th>Value %</th><th>Over % (Value)</th>
+    </tr></thead><tbody>
+      <tr>
+        <td style="text-align:left;font-weight:700;color:#10b981">✅ Approved</td>
+        <td>≤ ₹5,00,000</td><td>33,143</td>
+        <td>81.0%</td><td>—</td>
+        <td class="amt">₹755.91 Cr</td>
+        <td>53.0%</td><td>—</td>
+      </tr>
+      <tr>
+        <td style="text-align:left;font-weight:700;color:#ef4444">❌ Rejected</td>
+        <td>> ₹5,00,000</td><td>7,750</td>
+        <td>19.0%</td>
+        <td><b>19.0%</b></td>
+        <td class="amt">₹670.15 Cr</td>
+        <td>47.0%</td>
+        <td><b>47.0%</b></td>
+      </tr>
+      <tr style="font-weight:700;background:#f1f5f9">
+        <td style="text-align:left">Total</td><td>—</td>
+        <td>40,893</td><td>100%</td><td>—</td>
+        <td class="amt">₹1426.06 Cr</td><td>100%</td><td>—</td>
+      </tr>
+    </tbody></table>
+  </div>
+</div>
+
+<!-- ═══════════ SUSPICIOUS ═══════════ -->
+<div id="tab-suspicious" class="tab-content">
+  <div class="kg">
+    <div class="kpi" style="border-left-color:#ef4444">
+          <div class="lb">Total Mismatches</div>
+          <div class="vl">33,309</div>
+          <div class="ks">Value: ₹1161.74 Cr</div>
+        </div>
+    <div class="kpi" style="border-left-color:#f97316">
+          <div class="lb">Unique Suspicious IPs</div>
+          <div class="vl">27,932</div>
+          <div class="ks">IPs with any location mismatch</div>
+        </div>
+    <div class="kpi" style="border-left-color:#8b5cf6">
+          <div class="lb">UA Anomaly Rows</div>
+          <div class="vl">5,167</div>
+          <div class="ks">Rows from IPs with multiple user-agents</div>
+        </div>
+    <div class="kpi" style="border-left-color:#06b6d4">
+          <div class="lb">Repeat-IP Rows</div>
+          <div class="vl">3,593</div>
+          <div class="ks">Rows from IPs used by multiple customers</div>
+        </div>
+    <div class="kpi" style="border-left-color:#e11d48">
+          <div class="lb">High-Risk Transactions</div>
+          <div class="vl">3,340</div>
+          <div class="ks">Mismatch AND ≥ ₹7.00 L (90th %ile)  |  Value: ₹373.30 Cr</div>
+        </div>
+  </div>
+  <div class="tw">
+    <h3>🔴 Top 20 Suspicious IPs (Location Mismatch) — sorted by Transaction Count</h3>
+    <table><thead><tr>
+      <th>#</th><th style="text-align:left">IP Address</th>
+      <th>Txn Count</th><th>Total Value</th><th>Unique Customers</th><th>Unique UAs</th>
+    </tr></thead>
+    <tbody><tr>
+              <td class="rank">1</td>
+              <td style="text-align:left;font-weight:600;font-family:monospace">59.152.55.186</td>
+              <td>303</td>
+              <td class="amt">₹11.59 Cr</td>
+              <td>73</td>
+              <td>16</td>
+            </tr><tr>
+              <td class="rank">2</td>
+              <td style="text-align:left;font-weight:600;font-family:monospace">49.37.101.236</td>
+              <td>43</td>
+              <td class="amt">₹3.86 Cr</td>
+              <td>9</td>
+              <td>5</td>
+            </tr><tr>
+              <td class="rank">3</td>
+              <td style="text-align:left;font-weight:600;font-family:monospace">103.240.35.238</td>
+              <td>40</td>
+              <td class="amt">₹1.32 Cr</td>
+              <td>1</td>
+              <td>13</td>
+            </tr><tr>
+              <td class="rank">4</td>
+              <td style="text-align:left;font-weight:600;font-family:monospace">49.207.251.225</td>
+              <td>38</td>
+              <td class="amt">₹1.66 Cr</td>
+              <td>1</td>
+              <td>4</td>
+            </tr><tr>
+              <td class="rank">5</td>
+              <td style="text-align:left;font-weight:600;font-family:monospace">157.38.60.103</td>
+              <td>36</td>
+              <td class="amt">₹97.10 L</td>
+              <td>1</td>
+              <td>4</td>
+            </tr><tr>
+              <td class="rank">6</td>
+              <td style="text-align:left;font-weight:600;font-family:monospace">203.192.249.78</td>
+              <td>35</td>
+              <td class="amt">₹85.50 L</td>
+              <td>2</td>
+              <td>16</td>
+            </tr><tr>
+              <td class="rank">7</td>
+              <td style="text-align:left;font-weight:600;font-family:monospace">103.163.199.137</td>
+              <td>34</td>
+              <td class="amt">₹1.29 Cr</td>
+              <td>1</td>
+              <td>8</td>
+            </tr><tr>
+              <td class="rank">8</td>
+              <td style="text-align:left;font-weight:600;font-family:monospace">103.174.109.14</td>
+              <td>32</td>
+              <td class="amt">₹1.53 Cr</td>
+              <td>2</td>
+              <td>4</td>
+            </tr><tr>
+              <td class="rank">9</td>
+              <td style="text-align:left;font-weight:600;font-family:monospace">106.51.241.125</td>
+              <td>30</td>
+              <td class="amt">₹1.08 Cr</td>
+              <td>1</td>
+              <td>10</td>
+            </tr><tr>
+              <td class="rank">10</td>
+              <td style="text-align:left;font-weight:600;font-family:monospace">103.106.29.70</td>
+              <td>28</td>
+              <td class="amt">₹1.11 Cr</td>
+              <td>1</td>
+              <td>10</td>
+            </tr><tr>
+              <td class="rank">11</td>
+              <td style="text-align:left;font-weight:600;font-family:monospace">59.94.28.176</td>
+              <td>27</td>
+              <td class="amt">₹26.90 L</td>
+              <td>1</td>
+              <td>6</td>
+            </tr><tr>
+              <td class="rank">12</td>
+              <td style="text-align:left;font-weight:600;font-family:monospace">49.207.49.9</td>
+              <td>25</td>
+              <td class="amt">₹1.10 Cr</td>
+              <td>1</td>
+              <td>4</td>
+            </tr><tr>
+              <td class="rank">13</td>
+              <td style="text-align:left;font-weight:600;font-family:monospace">157.20.250.164</td>
+              <td>25</td>
+              <td class="amt">₹91.80 L</td>
+              <td>1</td>
+              <td>5</td>
+            </tr><tr>
+              <td class="rank">14</td>
+              <td style="text-align:left;font-weight:600;font-family:monospace">49.43.118.245</td>
+              <td>24</td>
+              <td class="amt">₹40.12 L</td>
+              <td>1</td>
+              <td>4</td>
+            </tr><tr>
+              <td class="rank">15</td>
+              <td style="text-align:left;font-weight:600;font-family:monospace">45.122.123.68</td>
+              <td>22</td>
+              <td class="amt">₹81.20 L</td>
+              <td>1</td>
+              <td>10</td>
+            </tr><tr>
+              <td class="rank">16</td>
+              <td style="text-align:left;font-weight:600;font-family:monospace">49.43.240.228</td>
+              <td>21</td>
+              <td class="amt">₹16.49 L</td>
+              <td>1</td>
+              <td>2</td>
+            </tr><tr>
+              <td class="rank">17</td>
+              <td style="text-align:left;font-weight:600;font-family:monospace">103.127.23.198</td>
+              <td>21</td>
+              <td class="amt">₹58.15 L</td>
+              <td>1</td>
+              <td>4</td>
+            </tr><tr>
+              <td class="rank">18</td>
+              <td style="text-align:left;font-weight:600;font-family:monospace">49.43.243.40</td>
+              <td>19</td>
+              <td class="amt">₹11.00 L</td>
+              <td>1</td>
+              <td>3</td>
+            </tr><tr>
+              <td class="rank">19</td>
+              <td style="text-align:left;font-weight:600;font-family:monospace">49.37.109.54</td>
+              <td>19</td>
+              <td class="amt">₹65.13 L</td>
+              <td>1</td>
+              <td>1</td>
+            </tr><tr>
+              <td class="rank">20</td>
+              <td style="text-align:left;font-weight:600;font-family:monospace">103.163.198.150</td>
+              <td>19</td>
+              <td class="amt">₹59.03 L</td>
+              <td>1</td>
+              <td>7</td>
+            </tr></tbody></table>
+  </div>
+  <div class="cg">
+    <div class="cc full">
+      <h3>🔄 IPs Shared Across Multiple Customers (Repeat-IP signal)</h3>
+      <table><thead><tr><th>#</th><th style="text-align:left">IP Address</th><th>Unique Customers</th><th>Transactions</th><th>Total Value</th></tr></thead>
+      <tbody><tr>
+              <td class="rank">1</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">59.152.55.186</td>
+              <td>73</td>
+              <td>303</td>
+              <td class="amt">₹11.59 Cr</td>
+            </tr><tr>
+              <td class="rank">2</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">122.162.120.220</td>
+              <td>11</td>
+              <td>15</td>
+              <td class="amt">₹1.16 Cr</td>
+            </tr><tr>
+              <td class="rank">3</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">106.205.187.154</td>
+              <td>10</td>
+              <td>11</td>
+              <td class="amt">₹72.96 L</td>
+            </tr><tr>
+              <td class="rank">4</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">49.37.101.236</td>
+              <td>9</td>
+              <td>43</td>
+              <td class="amt">₹3.86 Cr</td>
+            </tr><tr>
+              <td class="rank">5</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">49.37.102.222</td>
+              <td>8</td>
+              <td>8</td>
+              <td class="amt">₹46.87 L</td>
+            </tr><tr>
+              <td class="rank">6</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">171.48.62.61</td>
+              <td>7</td>
+              <td>9</td>
+              <td class="amt">₹50.80 L</td>
+            </tr><tr>
+              <td class="rank">7</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">106.205.185.108</td>
+              <td>7</td>
+              <td>7</td>
+              <td class="amt">₹41.00 L</td>
+            </tr><tr>
+              <td class="rank">8</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">223.226.227.227</td>
+              <td>7</td>
+              <td>8</td>
+              <td class="amt">₹28.80 L</td>
+            </tr><tr>
+              <td class="rank">9</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">106.219.210.238</td>
+              <td>6</td>
+              <td>6</td>
+              <td class="amt">₹18.95 L</td>
+            </tr><tr>
+              <td class="rank">10</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">152.59.175.121</td>
+              <td>6</td>
+              <td>6</td>
+              <td class="amt">₹25.78 L</td>
+            </tr><tr>
+              <td class="rank">11</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">152.59.148.128</td>
+              <td>6</td>
+              <td>6</td>
+              <td class="amt">₹34.23 L</td>
+            </tr><tr>
+              <td class="rank">12</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">152.59.176.37</td>
+              <td>6</td>
+              <td>6</td>
+              <td class="amt">₹32.25 L</td>
+            </tr><tr>
+              <td class="rank">13</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">106.219.186.40</td>
+              <td>6</td>
+              <td>7</td>
+              <td class="amt">₹27.43 L</td>
+            </tr><tr>
+              <td class="rank">14</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">49.37.251.18</td>
+              <td>6</td>
+              <td>19</td>
+              <td class="amt">₹77.43 L</td>
+            </tr><tr>
+              <td class="rank">15</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">223.184.246.161</td>
+              <td>6</td>
+              <td>7</td>
+              <td class="amt">₹15.55 L</td>
+            </tr></tbody></table>
+    </div>
+    <div class="cc full">
+      <h3>🖥️ User-Agent Anomalies — Same IP, Multiple Devices</h3>
+      <table><thead><tr><th>#</th><th style="text-align:left">IP Address</th><th>Unique UAs</th><th>Transactions</th><th>Total Value</th></tr></thead>
+      <tbody><tr>
+              <td class="rank">1</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">103.240.35.238</td>
+              <td>16</td>
+              <td>54</td>
+              <td class="amt">₹2.25 Cr</td>
+            </tr><tr>
+              <td class="rank">2</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">59.152.55.186</td>
+              <td>16</td>
+              <td>303</td>
+              <td class="amt">₹11.59 Cr</td>
+            </tr><tr>
+              <td class="rank">3</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">203.192.249.78</td>
+              <td>16</td>
+              <td>35</td>
+              <td class="amt">₹85.50 L</td>
+            </tr><tr>
+              <td class="rank">4</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">45.122.123.68</td>
+              <td>10</td>
+              <td>22</td>
+              <td class="amt">₹81.20 L</td>
+            </tr><tr>
+              <td class="rank">5</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">106.51.241.125</td>
+              <td>10</td>
+              <td>30</td>
+              <td class="amt">₹1.08 Cr</td>
+            </tr><tr>
+              <td class="rank">6</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">45.118.106.241</td>
+              <td>10</td>
+              <td>17</td>
+              <td class="amt">₹31.89 L</td>
+            </tr><tr>
+              <td class="rank">7</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">103.106.29.70</td>
+              <td>10</td>
+              <td>28</td>
+              <td class="amt">₹1.11 Cr</td>
+            </tr><tr>
+              <td class="rank">8</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">103.163.199.137</td>
+              <td>8</td>
+              <td>34</td>
+              <td class="amt">₹1.29 Cr</td>
+            </tr><tr>
+              <td class="rank">9</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">103.42.249.246</td>
+              <td>8</td>
+              <td>45</td>
+              <td class="amt">₹47.78 L</td>
+            </tr><tr>
+              <td class="rank">10</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">45.127.90.142</td>
+              <td>7</td>
+              <td>13</td>
+              <td class="amt">₹29.72 L</td>
+            </tr><tr>
+              <td class="rank">11</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">103.157.129.223</td>
+              <td>7</td>
+              <td>9</td>
+              <td class="amt">₹13.32 L</td>
+            </tr><tr>
+              <td class="rank">12</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">103.163.198.150</td>
+              <td>7</td>
+              <td>19</td>
+              <td class="amt">₹59.03 L</td>
+            </tr><tr>
+              <td class="rank">13</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">59.94.28.176</td>
+              <td>6</td>
+              <td>27</td>
+              <td class="amt">₹26.90 L</td>
+            </tr><tr>
+              <td class="rank">14</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">45.118.106.243</td>
+              <td>6</td>
+              <td>9</td>
+              <td class="amt">₹16.76 L</td>
+            </tr><tr>
+              <td class="rank">15</td>
+              <td style="text-align:left;font-family:monospace;font-size:11px">125.19.50.113</td>
+              <td>6</td>
+              <td>7</td>
+              <td class="amt">₹69.07 L</td>
+            </tr></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ INTERNAL IP ═══════════ -->
+<div id="tab-internal" class="tab-content">
+  <div class="alert-box">
+    <strong>⚠️ Internal IP Alert:</strong> IP <code>59.152.55.186</code> is flagged as an <strong>Office/Internal IP</strong>.
+    <b>303 transactions</b> totalling <strong>₹11.59 Cr</strong> originated from this address.
+    This represents <b>0.7%</b> of all transactions and <b>0.8%</b> of total portfolio value.
+    Investigate whether these are operational actions, test transactions, or potential insider access risk.
+  </div>
+  <div class="kg">
+    <div class="kpi" style="border-left-color:#ec4899">
+          <div class="lb">Internal IP Txns</div>
+          <div class="vl">303</div>
+          <div class="ks">IP: 59.152.55.186</div>
+        </div>
+    <div class="kpi" style="border-left-color:#ec4899">
+          <div class="lb">Total Value</div>
+          <div class="vl">₹11.59 Cr</div>
+          <div class="ks">0.8% of portfolio</div>
+        </div>
+    <div class="kpi" style="border-left-color:#8b5cf6">
+          <div class="lb">Unique Customers</div>
+          <div class="vl">73</div>
+          <div class="ks">Distinct cust_id from this IP</div>
+        </div>
+    <div class="kpi" style="border-left-color:#0ea5e9">
+          <div class="lb">Unique Loans</div>
+          <div class="vl">73</div>
+          <div class="ks">Distinct loan_id from this IP</div>
+        </div>
+    <div class="kpi" style="border-left-color:#f59e0b">
+          <div class="lb">Unique User Agents</div>
+          <div class="vl">16</div>
+          <div class="ks">Devices/browsers used</div>
+        </div>
+    <div class="kpi" style="border-left-color:#10b981">
+          <div class="lb">Approved (Int. IP)</div>
+          <div class="vl">243</div>
+          <div class="ks">Value: ₹6.96 Cr</div>
+        </div>
+    <div class="kpi" style="border-left-color:#ef4444">
+          <div class="lb">Rejected (Int. IP)</div>
+          <div class="vl">60</div>
+          <div class="ks">Value: ₹4.64 Cr</div>
+        </div>
+    <div class="kpi" style="border-left-color:#14b8a6">
+          <div class="lb">Avg Transaction Value</div>
+          <div class="vl">₹3.83 L</div>
+          <div class="ks">Mean event_value for this IP</div>
+        </div>
+  </div>
+  <div class="cg">
+    <div class="cc"><h3>Event Type — Count &amp; Value</h3><canvas id="c_int_evt"></canvas></div>
+    <div class="cc"><h3>User Agent (Device) — Count</h3><canvas id="c_int_ua"></canvas></div>
+    <div class="cc"><h3>Approval Status — Count &amp; Value</h3><canvas id="c_int_appr"></canvas></div>
+  </div>
+  <div class="cg">
+    <div class="cc">
+      <h3>Top 10 Customers from Internal IP</h3>
+      <table><thead><tr><th>#</th><th style="text-align:left">Cust ID</th><th style="text-align:left">Applicant</th><th>Count</th><th>Total Value</th></tr></thead>
+      <tbody><tr>
+              <td class="rank">1</td>
+              <td style="text-align:left;font-weight:600">JML102</td>
+              <td style="text-align:left">MARUTI CHANNU GURAV</td>
+              <td>28</td>
+              <td class="amt">₹95.43 L</td>
+            </tr><tr>
+              <td class="rank">2</td>
+              <td style="text-align:left;font-weight:600">QJR925</td>
+              <td style="text-align:left">MONISH AHAMAD</td>
+              <td>28</td>
+              <td class="amt">₹1.22 Cr</td>
+            </tr><tr>
+              <td class="rank">3</td>
+              <td style="text-align:left;font-weight:600">JZR870</td>
+              <td style="text-align:left">Gadigeppa S Kotihal</td>
+              <td>26</td>
+              <td class="amt">₹79.89 L</td>
+            </tr><tr>
+              <td class="rank">4</td>
+              <td style="text-align:left;font-weight:600">VSE161</td>
+              <td style="text-align:left">MAHESH PRATAP SINGH</td>
+              <td>26</td>
+              <td class="amt">₹1.65 Cr</td>
+            </tr><tr>
+              <td class="rank">5</td>
+              <td style="text-align:left;font-weight:600">MBO756</td>
+              <td style="text-align:left">MANOJ KUMAR JAYASWAL</td>
+              <td>24</td>
+              <td class="amt">₹99.40 L</td>
+            </tr><tr>
+              <td class="rank">6</td>
+              <td style="text-align:left;font-weight:600">RBH329</td>
+              <td style="text-align:left">H RAMAMURTHY</td>
+              <td>20</td>
+              <td class="amt">₹76.59 L</td>
+            </tr><tr>
+              <td class="rank">7</td>
+              <td style="text-align:left;font-weight:600">WIY266</td>
+              <td style="text-align:left">Ramesh D H</td>
+              <td>16</td>
+              <td class="amt">₹64.75 L</td>
+            </tr><tr>
+              <td class="rank">8</td>
+              <td style="text-align:left;font-weight:600">ZSU232</td>
+              <td style="text-align:left">ANUJ GUPTA</td>
+              <td>10</td>
+              <td class="amt">₹60.62 L</td>
+            </tr><tr>
+              <td class="rank">9</td>
+              <td style="text-align:left;font-weight:600">NDR058</td>
+              <td style="text-align:left">MAMTA NARUKA</td>
+              <td>9</td>
+              <td class="amt">₹22.47 L</td>
+            </tr><tr>
+              <td class="rank">10</td>
+              <td style="text-align:left;font-weight:600">YZY384</td>
+              <td style="text-align:left">RAJAN KHOSLA</td>
+              <td>8</td>
+              <td class="amt">₹33.60 L</td>
+            </tr></tbody></table>
+    </div>
+    <div class="cc">
+      <h3>Top 10 Loans by Value (Internal IP)</h3>
+      <table><thead><tr><th>#</th><th style="text-align:left">Loan ID</th><th style="text-align:left">Applicant</th><th>Count</th><th>Total Value</th></tr></thead>
+      <tbody><tr>
+              <td class="rank">1</td>
+              <td style="text-align:left;font-weight:600">120422</td>
+              <td style="text-align:left">MAHESH PRATAP SINGH</td>
+              <td>26</td>
+              <td class="amt">₹1.65 Cr</td>
+            </tr><tr>
+              <td class="rank">2</td>
+              <td style="text-align:left;font-weight:600">119509</td>
+              <td style="text-align:left">MONISH AHAMAD</td>
+              <td>28</td>
+              <td class="amt">₹1.22 Cr</td>
+            </tr><tr>
+              <td class="rank">3</td>
+              <td style="text-align:left;font-weight:600">123428</td>
+              <td style="text-align:left">MANOJ KUMAR JAYASWAL</td>
+              <td>24</td>
+              <td class="amt">₹99.40 L</td>
+            </tr><tr>
+              <td class="rank">4</td>
+              <td style="text-align:left;font-weight:600">118912</td>
+              <td style="text-align:left">MARUTI CHANNU GURAV</td>
+              <td>28</td>
+              <td class="amt">₹95.43 L</td>
+            </tr><tr>
+              <td class="rank">5</td>
+              <td style="text-align:left;font-weight:600">112912</td>
+              <td style="text-align:left">Gadigeppa S Kotihal</td>
+              <td>26</td>
+              <td class="amt">₹79.89 L</td>
+            </tr><tr>
+              <td class="rank">6</td>
+              <td style="text-align:left;font-weight:600">129939</td>
+              <td style="text-align:left">H RAMAMURTHY</td>
+              <td>20</td>
+              <td class="amt">₹76.59 L</td>
+            </tr><tr>
+              <td class="rank">7</td>
+              <td style="text-align:left;font-weight:600">129405</td>
+              <td style="text-align:left">Ramesh D H</td>
+              <td>16</td>
+              <td class="amt">₹64.75 L</td>
+            </tr><tr>
+              <td class="rank">8</td>
+              <td style="text-align:left;font-weight:600">114591</td>
+              <td style="text-align:left">ANUJ GUPTA</td>
+              <td>10</td>
+              <td class="amt">₹60.62 L</td>
+            </tr><tr>
+              <td class="rank">9</td>
+              <td style="text-align:left;font-weight:600">126097</td>
+              <td style="text-align:left">NARENDRA KUMAR YADAV</td>
+              <td>5</td>
+              <td class="amt">₹33.70 L</td>
+            </tr><tr>
+              <td class="rank">10</td>
+              <td style="text-align:left;font-weight:600">119281</td>
+              <td style="text-align:left">RAJAN KHOSLA</td>
+              <td>8</td>
+              <td class="amt">₹33.60 L</td>
+            </tr></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ CUSTOMERS ═══════════ -->
+<div id="tab-customers" class="tab-content">
+  <div class="kg">
+    <div class="kpi" style="border-left-color:#2563eb">
+          <div class="lb">Total Unique Customers</div>
+          <div class="vl">1,629</div>
+          <div class="ks">Distinct cust_id in dataset</div>
+        </div>
+    <div class="kpi" style="border-left-color:#ef4444">
+          <div class="lb">Customers with Mismatch</div>
+          <div class="vl">1,603</div>
+          <div class="ks">Have ≥1 location mismatch transaction</div>
+        </div>
+    <div class="kpi" style="border-left-color:#8b5cf6">
+          <div class="lb">Total Unique Loans</div>
+          <div class="vl">1,630</div>
+          <div class="ks">Distinct loan_id in dataset</div>
+        </div>
+  </div>
+  <div class="tw">
+    <h3>👥 Top 15 Customers by Mismatch Transaction Count</h3>
+    <table><thead><tr><th>#</th><th style="text-align:left">Cust ID</th><th style="text-align:left">Applicant Name</th><th>Mismatch Count</th><th>Total Value</th></tr></thead>
+    <tbody><tr>
+              <td class="rank">1</td>
+              <td style="text-align:left;font-weight:600">EFI539</td>
+              <td style="text-align:left">Yog Raj Baner</td>
+              <td>197</td>
+              <td class="amt">₹10.72 Cr</td>
+            </tr><tr>
+              <td class="rank">2</td>
+              <td style="text-align:left;font-weight:600">TAB029</td>
+              <td style="text-align:left">Abdul waheed Ahmed Sayed</td>
+              <td>187</td>
+              <td class="amt">₹4.36 Cr</td>
+            </tr><tr>
+              <td class="rank">3</td>
+              <td style="text-align:left;font-weight:600">YSZ155</td>
+              <td style="text-align:left">SUMIT GUPTA</td>
+              <td>167</td>
+              <td class="amt">₹8.71 Cr</td>
+            </tr><tr>
+              <td class="rank">4</td>
+              <td style="text-align:left;font-weight:600">ZOO410</td>
+              <td style="text-align:left">DEVENDRA KUMAR</td>
+              <td>164</td>
+              <td class="amt">₹10.36 Cr</td>
+            </tr><tr>
+              <td class="rank">5</td>
+              <td style="text-align:left;font-weight:600">BGO798</td>
+              <td style="text-align:left">RAHUL KHANDELWAL</td>
+              <td>140</td>
+              <td class="amt">₹9.25 Cr</td>
+            </tr><tr>
+              <td class="rank">6</td>
+              <td style="text-align:left;font-weight:600">OID535</td>
+              <td style="text-align:left">Mr. RAJKUMAR</td>
+              <td>138</td>
+              <td class="amt">₹10.41 Cr</td>
+            </tr><tr>
+              <td class="rank">7</td>
+              <td style="text-align:left;font-weight:600">YWU996</td>
+              <td style="text-align:left">PAVAN KUMAR CHAUHAN</td>
+              <td>137</td>
+              <td class="amt">₹13.00 Cr</td>
+            </tr><tr>
+              <td class="rank">8</td>
+              <td style="text-align:left;font-weight:600">LDW488</td>
+              <td style="text-align:left">JITENDRA KUMAR MISHRA</td>
+              <td>137</td>
+              <td class="amt">₹11.63 Cr</td>
+            </tr><tr>
+              <td class="rank">9</td>
+              <td style="text-align:left;font-weight:600">GUC555</td>
+              <td style="text-align:left">SOURAV KUMAR</td>
+              <td>131</td>
+              <td class="amt">₹2.64 Cr</td>
+            </tr><tr>
+              <td class="rank">10</td>
+              <td style="text-align:left;font-weight:600">PXW772</td>
+              <td style="text-align:left">HAR VEER</td>
+              <td>125</td>
+              <td class="amt">₹6.56 Cr</td>
+            </tr><tr>
+              <td class="rank">11</td>
+              <td style="text-align:left;font-weight:600">PDZ359</td>
+              <td style="text-align:left">JOHNSEL RAJA</td>
+              <td>119</td>
+              <td class="amt">₹5.45 Cr</td>
+            </tr><tr>
+              <td class="rank">12</td>
+              <td style="text-align:left;font-weight:600">FJP889</td>
+              <td style="text-align:left">PRAVEEN KUMAR</td>
+              <td>118</td>
+              <td class="amt">₹2.85 Cr</td>
+            </tr><tr>
+              <td class="rank">13</td>
+              <td style="text-align:left;font-weight:600">SNO375</td>
+              <td style="text-align:left">KUSHAL PAL TANWAR</td>
+              <td>116</td>
+              <td class="amt">₹9.87 Cr</td>
+            </tr><tr>
+              <td class="rank">14</td>
+              <td style="text-align:left;font-weight:600">JOS661</td>
+              <td style="text-align:left">RUPESH VASANTRAO KAROLE</td>
+              <td>114</td>
+              <td class="amt">₹1.58 Cr</td>
+            </tr><tr>
+              <td class="rank">15</td>
+              <td style="text-align:left;font-weight:600">AHV626</td>
+              <td style="text-align:left">DINESH KUMAR</td>
+              <td>114</td>
+              <td class="amt">₹3.69 Cr</td>
+            </tr></tbody></table>
+  </div>
+</div>
+
+<!-- ═══════════ LOGIC ═══════════ -->
+<div id="tab-logic" class="tab-content">
+  
+<div class="tw" style="border-left:4px solid #2563eb">
+  <h3 style="margin-bottom:20px">📖 Complete Logic &amp; Calculation Guide — Every Metric Explained</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px">
+
+    <div class="logic-card">
+      <div class="logic-title">📋 Geo-Resolved IPs — What it means</div>
+      <b>Total Rows in dataset:</b> 40,893 (every row in auto_drawdown_event.xlsx)<br>
+      <b>Rows with IP address:</b> 40,893 (ip_address column is non-blank)<br>
+      <b>Rows with blank IP:</b> 0 (no IP available)<br>
+      <b>Unique IPs found:</b> 34,088 (distinct IPs across all rows)<br>
+      <b>Fetched via API:</b> 6,000 (IPs not in any cache)<br>
+      <b>Geo-Resolved rows:</b> 36,853 (ip_city OR ip_state OR ip_country returned non-blank)<br>
+      <b>Unresolved rows:</b> 4,040 (private/reserved IPs that APIs cannot geolocate, e.g. 10.x.x.x, 192.168.x.x)<br>
+      <br><b>Formula:</b> Resolved % = (Rows with any geo data / Total rows with IP) × 100
+    </div>
+
+    <div class="logic-card">
+      <div class="logic-title">🔢 Transaction Count vs Transaction Value</div>
+      <b>Transaction Count:</b> Number of rows/events in the dataset. Each row = one event (drawdown, disbursement etc.).<br><br>
+      <b>Transaction Value:</b> Sum of the <code>event_value</code> column across those rows, converted to ₹ (Crore / Lakh / absolute).<br><br>
+      <b>Both are shown in every chart</b> — count bars on the left Y-axis, value line/bar on the right Y-axis (dual axis). This lets you spot:<br>
+      &nbsp;&nbsp;• High count + low value = noise / operational transactions<br>
+      &nbsp;&nbsp;• Low count + high value = high-risk focus area<br><br>
+      <b>Format:</b> ≥ ₹1 Cr shown as "₹X.XX Cr", ≥ ₹1 L as "₹X.XX L", else full number.
+    </div>
+
+    <div class="logic-card">
+      <div class="logic-title">🌐 City Match — How it's calculated</div>
+      <b>Column compared:</b> <code>City</code> (applicant's registered city) vs <code>ip_city</code> (city resolved from IP address)<br><br>
+      <b>Normalisation:</b> Both values are lowercased and all non-alphabetic characters stripped before comparison. This prevents "Mumbai" vs "mumbai" false mismatches.<br><br>
+      <b>Result:</b><br>
+      &nbsp;&nbsp;• <b>Match</b> = norm(City) == norm(ip_city)<br>
+      &nbsp;&nbsp;• <b>Mismatch</b> = values differ<br>
+      &nbsp;&nbsp;• <b>Unknown</b> = ip_city is blank (IP not resolvable)<br><br>
+      <b>Match %</b> = (Match count / Total) × 100
+    </div>
+
+    <div class="logic-card">
+      <div class="logic-title">🗺️ State Match — How it's calculated</div>
+      <b>Column compared:</b> <code>State</code> (applicant's registered state) vs <code>ip_state</code> (state/region from IP geolocation)<br><br>
+      <b>Normalisation:</b> Same as city — lowercase, strip special chars, trim spaces.<br><br>
+      <b>Result:</b><br>
+      &nbsp;&nbsp;• <b>Match</b> = norm(State) == norm(ip_state)<br>
+      &nbsp;&nbsp;• <b>Mismatch</b> = values differ<br>
+      &nbsp;&nbsp;• <b>Unknown</b> = ip_state is blank<br><br>
+      <b>Note:</b> API returns region names (e.g. "Maharashtra", "Karnataka"). These should align with the State column values in your data.
+    </div>
+
+    <div class="logic-card">
+      <div class="logic-title">🌍 Country Match — How it's calculated</div>
+      <b>Customer Country:</b> <b>Always assumed = "India"</b> for every row, even if the Country column is blank or missing.<br><br>
+      <b>IP Country:</b> Resolved from ip-api.com geolocation (<code>ip_country</code> column).<br><br>
+      <b>Logic:</b> If ip_country ≠ "India" (normalised) → Mismatch. This catches all foreign-IP transactions.<br><br>
+      <b>Examples:</b><br>
+      &nbsp;&nbsp;• IP from United States → Mismatch<br>
+      &nbsp;&nbsp;• IP from Germany → Mismatch<br>
+      &nbsp;&nbsp;• IP from India → Match<br>
+      &nbsp;&nbsp;• IP unresolvable → Unknown
+    </div>
+
+    <div class="logic-card">
+      <div class="logic-title">🚨 Overall Mismatch — Combined flag</div>
+      <b>Logic (any-of rule):</b><br>
+      If ANY one of city_match, state_match, or country_match = "Mismatch" → <b>Mismatch</b><br>
+      Else if any = "Unknown" → <b>Unknown</b><br>
+      Else → <b>Match</b><br><br>
+      This is intentionally strict: a transaction from a foreign IP (country mismatch) is flagged even if city/state happen to match.<br><br>
+      <b>Column in Excel:</b> <code>any_mismatch</code>
+    </div>
+
+    <div class="logic-card">
+      <div class="logic-title">✅ Approval Gate — ₹5 Lakh threshold</div>
+      <b>Rule:</b> Based on <code>event_value</code> column (numeric):<br>
+      &nbsp;&nbsp;• <b>Approved</b>: event_value ≤ ₹5,00,000 (5 Lakhs)<br>
+      &nbsp;&nbsp;• <b>Rejected</b>: event_value > ₹5,00,000<br><br>
+      <b>Over % (Count)</b> = (Rejected Count / Total Count) × 100<br>
+      <b>Over % (Value)</b> = (Rejected Total Value / Total Value) × 100<br><br>
+      Rejected = transactions that <b>exceed the auto-disbursement limit</b> and would require manual approval / escalation before processing.<br><br>
+      <b>Column in Excel:</b> <code>approval_status</code>
+    </div>
+
+    <div class="logic-card">
+      <div class="logic-title">🏢 Internal IP — Detection logic</div>
+      <b>Flagged IP:</b> <code>59.152.55.186</code><br><br>
+      Any transaction where <code>ip_address == 59.152.55.186</code> is flagged as <b>Internal IP = Yes</b>.<br><br>
+      <b>Why this matters:</b><br>
+      &nbsp;&nbsp;• May be the company's office/ops network<br>
+      &nbsp;&nbsp;• Ops team acting on behalf of customers<br>
+      &nbsp;&nbsp;• Test / staging transactions<br>
+      &nbsp;&nbsp;• Risk: insider actions on customer accounts<br><br>
+      The deep-dive tab breaks down these transactions by event type, device (user-agent), customer ID, loan ID, and approval status.
+    </div>
+
+    <div class="logic-card">
+      <div class="logic-title">🔄 Repeat IP Across Customers</div>
+      <b>Signal:</b> Same IP address used by more than 1 unique <code>cust_id</code>.<br><br>
+      <b>Calculation:</b> For each IP, count distinct cust_id values. If > 1 → flagged.<br><br>
+      <b>Risk indicators:</b><br>
+      &nbsp;&nbsp;• Shared VPN / proxy server<br>
+      &nbsp;&nbsp;• Automated/scripted drawdown requests<br>
+      &nbsp;&nbsp;• Same device used across multiple customer accounts<br><br>
+      <b>Column in Excel:</b> <code>ip_unique_customers</code>
+    </div>
+
+    <div class="logic-card">
+      <div class="logic-title">🖥️ User-Agent (Device) Anomalies</div>
+      <b>Signal:</b> Same IP address sent requests with more than 1 distinct <code>user_agent</code> string.<br><br>
+      <b>Calculation:</b> For each IP, count distinct user_agent values. If > 1 → anomaly.<br><br>
+      <b>Risk indicators:</b><br>
+      &nbsp;&nbsp;• Multiple browsers/devices from same IP<br>
+      &nbsp;&nbsp;• Possible user-agent spoofing<br>
+      &nbsp;&nbsp;• Automated tooling rotating agents<br><br>
+      <b>Column in Excel:</b> <code>ip_unique_ua</code>
+    </div>
+
+    <div class="logic-card">
+      <div class="logic-title">⚠️ High-Risk Transactions</div>
+      <b>Criteria (AND condition — both must be true):</b><br>
+      1. <code>any_mismatch == "Mismatch"</code> (location does not match)<br>
+      2. <code>event_value ≥ 90th percentile</code> of all transactions<br><br>
+      <b>90th percentile threshold:</b> ₹7.00 L<br><br>
+      These are the most critical transactions — both geographically suspicious AND high value. Should be reviewed first in any fraud investigation.<br><br>
+      <b>Column in Excel:</b> <code>high_risk</code> (True/False)
+    </div>
+
+    <div class="logic-card">
+      <div class="logic-title">📦 Cache Priority &amp; IP Resolution Order</div>
+      <b>Step 1:</b> Load <code>ip_geo_cache.json</code> (primary — Desktop)<br>
+      <b>Step 2:</b> Load <code>ip_cache.json</code> (secondary — Desktop). Primary wins on conflict.<br>
+      <b>Step 3:</b> Load previous output Excel — extract ip_city/ip_state for IPs already resolved in last run.<br>
+      <b>Step 4:</b> Call ip-api.com batch API (100 IPs/call, 40 threads) ONLY for IPs still blank after steps 1-3.<br>
+      <b>Step 5:</b> Save updated master cache back to ip_geo_cache.json.<br><br>
+      <b>An IP is sent to API only if:</b> city = "" AND state = "" AND country = "" in all cache sources.<br>
+      <b>Private IPs</b> (10.x.x.x, 192.168.x.x, 127.x.x.x) will always return blank — this is expected.
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ═══════════ JAVASCRIPT ═══════════ -->
+<script>
+Chart.register(ChartDataLabels);
+Chart.defaults.set('plugins.datalabels',{display:false});
+var CL=['#2563eb','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#ec4899','#84cc16','#f97316','#14b8a6','#a855f7','#e11d48'];
+var MC={'Match':'#10b981','Mismatch':'#ef4444','Unknown':'#94a3b8'};
+
+function fm(n){if(n==null)return'—';var a=Math.abs(n);if(a>=1e7)return'₹'+(n/1e7).toFixed(2)+' Cr';if(a>=1e5)return'₹'+(n/1e5).toFixed(2)+' L';return'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:0})}
+function fn(n){return n.toLocaleString('en-IN')}
+
+// Doughnut
+function dnut(id,labels,data,colors,isMoney){
+  var ctx=document.getElementById(id);if(!ctx)return;
+  new Chart(ctx,{type:'doughnut',
+    data:{labels:labels,datasets:[{data:data,backgroundColor:colors.slice(0,data.length),borderWidth:2,borderColor:'#fff'}]},
+    options:{plugins:{
+      legend:{position:'right',labels:{font:{size:11}}},
+      datalabels:{display:true,color:'#fff',font:{weight:'bold',size:10},
+        textStrokeColor:'rgba(0,0,0,0.5)',textStrokeWidth:2,
+        formatter:function(v,c){var t=c.dataset.data.reduce(function(a,b){return a+b},0);var p=t?(v/t*100).toFixed(1):0;if(p<4)return'';return(isMoney?fm(v):fn(v))+'\n('+p+'%)'}
+      },
+      tooltip:{callbacks:{label:function(c){var t=c.dataset.data.reduce(function(a,b){return a+b},0);var p=t?(c.parsed/t*100).toFixed(1):0;return c.label+': '+(isMoney?fm(c.parsed):fn(c.parsed))+' ('+p+'%)'}}}
+    }},plugins:[ChartDataLabels]});
+}
+
+// Grouped bar with dual axis (count bars left, value line right)
+function dualBar(id,labels,counts,values,colors,title){
+  var ctx=document.getElementById(id);if(!ctx)return;
+  new Chart(ctx,{type:'bar',
+    data:{labels:labels,datasets:[
+      {label:'Count',data:counts,backgroundColor:colors,borderRadius:4,yAxisID:'y'},
+      {label:'Value (₹)',data:values,type:'line',borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,0.12)',
+        pointBackgroundColor:'#f59e0b',pointRadius:5,borderWidth:2,fill:false,yAxisID:'y2',
+        tension:0.3}
+    ]},
+    options:{
+      plugins:{
+        legend:{display:true,position:'top',labels:{font:{size:11}}},
+        datalabels:{
+          display:function(ctx){return ctx.datasetIndex===0},
+          anchor:'end',align:'end',color:'#334155',font:{size:9,weight:'600'},
+          formatter:function(v){return fn(v)}
+        },
+        tooltip:{callbacks:{label:function(c){return c.dataset.label+': '+(c.datasetIndex===1?fm(c.parsed.y):fn(c.parsed.y))}}}
+      },
+      scales:{
+        x:{grid:{display:false},ticks:{font:{size:11}}},
+        y:{grid:{color:'#f1f5f9'},title:{display:true,text:'Transaction Count',font:{size:11}}},
+        y2:{position:'right',grid:{display:false},title:{display:true,text:'Value (₹)',font:{size:11}},
+             ticks:{callback:function(v){return fm(v)}}}
+      }
+    },plugins:[ChartDataLabels]});
+}
+
+// Horizontal bar (count + value as dual grouped)
+function hDual(id,labels,counts,values,countColor,valColor){
+  var ctx=document.getElementById(id);if(!ctx)return;
+  new Chart(ctx,{type:'bar',
+    data:{labels:labels,datasets:[
+      {label:'Count',data:counts,backgroundColor:countColor,borderRadius:3,xAxisID:'x',yAxisID:'y'},
+      {label:'Value (₹)',data:values,backgroundColor:valColor,borderRadius:3,xAxisID:'x2',yAxisID:'y'}
+    ]},
+    options:{
+      indexAxis:'y',
+      plugins:{
+        legend:{display:true,position:'top'},
+        datalabels:{
+          display:function(ctx){return ctx.datasetIndex===0},
+          anchor:'end',align:'end',color:'#334155',font:{size:9},
+          formatter:function(v){return fn(v)}
+        },
+        tooltip:{callbacks:{label:function(c){return c.dataset.label+': '+(c.datasetIndex===1?fm(c.parsed.x):fn(c.parsed.x))}}}
+      },
+      scales:{
+        y:{grid:{display:false},ticks:{font:{size:10}}},
+        x:{grid:{color:'#f1f5f9'},title:{display:true,text:'Count'}},
+        x2:{position:'top',grid:{display:false},title:{display:true,text:'Value (₹)'},
+             ticks:{callback:function(v){return fm(v)}}}
+      }
+    },plugins:[ChartDataLabels]});
+}
+
+// Stacked bar
+function stackedBar(id,labels,datasets){
+  var ctx=document.getElementById(id);if(!ctx)return;
+  new Chart(ctx,{type:'bar',data:{labels:labels,datasets:datasets},
+    options:{plugins:{legend:{display:true,position:'top'},
+      datalabels:{display:false},
+      tooltip:{callbacks:{label:function(c){return c.dataset.label+': '+fn(c.parsed.y)}}}
+    },
+    scales:{x:{grid:{display:false},stacked:true},y:{grid:{color:'#f1f5f9'},stacked:true}}
+  },plugins:[ChartDataLabels]});
+}
+
+function showTab(name,el){
+  document.querySelectorAll('.tab-content').forEach(function(t){t.classList.remove('active')});
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active')});
+  document.getElementById('tab-'+name).classList.add('active');el.classList.add('active');
+}
+
+// ── DATA ──────────────────────────────────────────────────────
+var cityD    = {"labels": ["Match", "Mismatch", "Unknown"], "counts": [3607, 33246, 4040], "values": [1342086217.0, 11592526239.0, 1326025668.0]};
+var stateD   = {"labels": ["Match", "Mismatch", "Unknown"], "counts": [28995, 7858, 4040], "values": [10090423419.0, 2844189038.0, 1326025668.0]};
+var cntryD   = {"labels": ["Match", "Mismatch", "Unknown"], "counts": [36751, 102, 4040], "values": [12900918457.0, 33694000.0, 1326025668.0]};
+var smD      = {"labels": ["Uttar Pradesh", "Rajasthan", "Bihar", "Maharashtra", "Tamil Nadu", "Karnataka", "Haryana", "Assam", "Madhya Pradesh", "West Bengal", "National Capital Territory of Delhi", "Jharkhand", "Punjab", "Gujarat", "Telangana", "Chandigarh", "Uttarakhand", "Sikkim", "Chhattisgarh", "Odisha"], "counts": [5380, 4418, 3521, 3037, 2719, 2330, 1514, 1454, 1081, 924, 804, 728, 719, 687, 656, 596, 548, 462, 391, 325], "values": [2429934580.0, 1993513325.0, 1136977946.0, 889535383.0, 707141270.0, 649157746.0, 607842862.0, 704131270.0, 220708339.0, 140265261.0, 368466676.0, 195713179.0, 203568457.0, 178725287.0, 155903530.0, 226225598.0, 276624508.0, 117250511.0, 70747558.0, 53406919.0]};
+var caD      = {"labels": ["India", "", "New Zealand", "United Arab Emirates", "Zambia", "Sweden", "United States", "Nepal", "Saudi Arabia", "Singapore", "Thailand", "Australia"], "counts": [36751, 4040, 72, 9, 4, 3, 3, 2, 2, 2, 2, 1], "values": [12900918457.0, 1326025668.0, 23715000.0, 3373000.0, 1205000.0, 241000.0, 205000.0, 550000.0, 435000.0, 1215000.0, 910000.0, 1120000.0]};
+var apprD    = {"labels": ["Approved (≤₹5L)", "Rejected (>₹5L)"], "counts": [33143, 7750], "values": [7559090653.0, 6701547472.0]};
+var apprMatch= {"Approved": {"Match": 2819, "Mismatch": 26997, "Unknown": 3327}, "Rejected": {"Match": 725, "Mismatch": 6312, "Unknown": 713}};
+var geoD     = {"labels": ["Resolved", "Unresolved (blank/private IP)"], "counts": [36853, 4040]};
+var intEvtD  = {"labels": ["AUTO_DRAWDOWN_INITIATED"], "counts": [303], "values": [115948830.0]};
+var intUaD   = {"labels": ["Mozilla/5.0 (Windows NT 10.0; Win64; x64", "Mozilla/5.0 (Windows NT 10.0; Win64; x64", "Mozilla/5.0 (Windows NT 10.0; Win64; x64", "Mozilla/5.0 (Windows NT 10.0; Win64; x64", "Mozilla/5.0 (Windows NT 10.0; Win64; x64"], "counts": [39, 34, 31, 30, 29], "values": [14116795.0, 11953050.0, 12138000.0, 12174998.0, 10437000.0]};
+var intApprD = {"labels": ["Approved", "Rejected"], "counts": [243, 60], "values": [69590386.0, 46358444.0]};
+
+// ── RENDER ────────────────────────────────────────────────────
+
+// Geo donut
+dnut('c_geo_donut', geoD.labels, geoD.counts, ['#10b981','#94a3b8'], false);
+
+// Match charts — dual axis grouped bar (count + value same chart)
+function matchColors(labels){return labels.map(function(l){return MC[l]||'#2563eb'})}
+dualBar('c_city',    cityD.labels,  cityD.counts,  cityD.values,  matchColors(cityD.labels));
+dualBar('c_state',   stateD.labels, stateD.counts, stateD.values, matchColors(stateD.labels));
+dualBar('c_country_match', cntryD.labels, cntryD.counts, cntryD.values, matchColors(cntryD.labels));
+
+// Country bar (vertical)
+dualBar('c_country_bar', caD.labels, caD.counts, caD.values, CL);
+
+// State mismatch (horizontal dual)
+hDual('c_state_bar', smD.labels, smD.counts, smD.values, '#ef4444', '#f97316');
+
+// Approval — dual bar
+dualBar('c_appr', apprD.labels, apprD.counts, apprD.values, ['#10b981','#ef4444']);
+
+// Approval × Match stacked
+(function(){
+  var labels = Object.keys(apprMatch);
+  var mTypes = ["Mismatch", "Match", "Unknown"];
+  var ds = mTypes.map(function(mt){
+    return {label:mt, data:labels.map(function(l){return (apprMatch[l]&&apprMatch[l][mt])||0}),
+             backgroundColor:MC[mt]||'#2563eb', borderRadius:4};
+  });
+  stackedBar('c_appr_match', labels, ds);
+})();
+
+// Internal IP
+dualBar('c_int_evt',  intEvtD.labels,  intEvtD.counts,  intEvtD.values,  CL);
+dualBar('c_int_appr', intApprD.labels, intApprD.counts, intApprD.values, ['#10b981','#ef4444']);
+dnut('c_int_ua', intUaD.labels, intUaD.counts, CL, false);
+
+</script>
+</body></html>
